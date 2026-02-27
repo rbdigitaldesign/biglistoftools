@@ -94,7 +94,7 @@ const ExplorationControls = () => {
       <div className="bg-card/95 backdrop-blur-sm border border-border rounded-lg shadow-lg p-3">
         <div className="flex items-center gap-1 mb-2">
           <Tag className="h-3 w-3 text-muted-foreground" />
-          <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Impact Filters</span>
+          <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Student Life Support</span>
         </div>
         <div className="flex flex-wrap gap-1">
           {IMPACT_TAGS.map(tag => (

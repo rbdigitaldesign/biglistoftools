@@ -38,7 +38,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
   }, []);
 
   const colorMap = viewMode === 'domains' ? DOMAIN_COLORS : CATEGORY_COLORS;
-  const rootLabel = viewMode === 'domains' ? 'How AI supports your life & learning' : 'AI Tools';
+  const rootLabel = 'AI Tools';
 
   // Build groups
   const groups = useMemo(() => {
@@ -59,6 +59,19 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     }
     return map;
   }, [tools, viewMode]);
+
+  // Initialize all groups as collapsed
+  useEffect(() => {
+    const groupNames = Object.keys(groups);
+    if (groupNames.length > 0) {
+      setCollapsed(new Set(groupNames));
+    }
+  }, [viewMode]); // Re-collapse when view mode changes
+
+  const expandAll = useCallback(() => setCollapsed(new Set()), []);
+  const collapseAll = useCallback(() => setCollapsed(new Set(Object.keys(groups))), [groups]);
+  const allCollapsed = collapsed.size >= Object.keys(groups).length;
+
 
   // Highlighted tools/domains based on scenario or day-in-the-life
   const highlightedTools = useMemo(() => {
@@ -331,13 +344,8 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                   style={{ transition: 'stroke-width 0.2s, stroke 0.2s, r 0.2s' }}
                 />
                 {isRoot && (
-                  <text textAnchor="middle" dy="0.35em" fill="#fff" fontSize={viewMode === 'domains' ? 8 : 13} fontWeight={700} className="pointer-events-none select-none" fontFamily="system-ui, sans-serif">
-                    {viewMode === 'domains' ? (
-                      <>
-                        <tspan x="0" dy="-0.3em">Student Life</tspan>
-                        <tspan x="0" dy="1.2em">Support</tspan>
-                      </>
-                    ) : 'AI Tools'}
+                  <text textAnchor="middle" dy="0.35em" fill="#fff" fontSize={13} fontWeight={700} className="pointer-events-none select-none" fontFamily="system-ui, sans-serif">
+                    AI Tools
                   </text>
                 )}
                 {isGroup && (
@@ -384,6 +392,14 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
           })}
         </g>
       </svg>
+
+      {/* Expand/Collapse All button */}
+      <button
+        onClick={allCollapsed ? expandAll : collapseAll}
+        className="absolute bottom-4 right-4 z-40 px-3 py-1.5 bg-card/90 backdrop-blur-sm border border-border rounded-lg shadow-sm text-xs font-medium text-foreground hover:bg-card transition-colors"
+      >
+        {allCollapsed ? 'Expand All' : 'Collapse All'}
+      </button>
 
       {tooltip && (
         <div
