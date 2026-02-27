@@ -309,9 +309,11 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                 transform={`translate(${node.x},${node.y})`}
                 opacity={opacity}
                 style={{ transition: 'opacity 0.3s' }}
-                className={isTool || isGroup ? 'cursor-pointer' : 'cursor-default'}
+                className={isTool || isGroup || isRoot ? 'cursor-pointer' : 'cursor-default'}
                 onClick={() => {
-                  if (isGroup) toggleCollapse(node.name);
+                  if (isRoot) {
+                    allCollapsed ? expandAll() : collapseAll();
+                  } else if (isGroup) toggleCollapse(node.name);
                   else if (isTool && node.tool) setSelectedTool(node.tool);
                 }}
                 onMouseEnter={(e) => {
