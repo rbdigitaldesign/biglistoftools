@@ -92,7 +92,7 @@ const ExplorationControls = () => {
       <div className={`backdrop-blur-sm border rounded-lg shadow-lg p-3 transition-all ${activeImpactTags.length > 0 ? 'bg-card border-primary/30 ring-2 ring-primary/20' : 'bg-card/95 border-border'}`}>
         <div className="flex items-center gap-1 mb-2">
           <Tag className={`h-3 w-3 ${activeImpactTags.length > 0 ? 'text-primary' : 'text-muted-foreground'}`} />
-          <span className={`text-[10px] font-medium uppercase tracking-wider ${activeImpactTags.length > 0 ? 'text-primary' : 'text-muted-foreground'}`}>Student Life Support</span>
+          <span className={`text-[10px] font-medium uppercase tracking-wider ${activeImpactTags.length > 0 ? 'text-primary' : 'text-muted-foreground'}`}><span className={`text-[10px] font-medium uppercase tracking-wider ${activeImpactTags.length > 0 ? 'text-primary' : 'text-muted-foreground'}`}>Impact Filters</span></span>
           {activeImpactTags.length > 0 && (
             <span className="ml-auto text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">Active</span>
           )}
