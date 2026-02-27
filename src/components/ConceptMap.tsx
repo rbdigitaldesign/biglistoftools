@@ -12,6 +12,7 @@ interface TreeNode {
   nodeType: 'root' | 'category' | 'tool';
   description?: string;
   category?: string;
+  link?: string;
   children?: TreeNode[];
 }
 
@@ -22,7 +23,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
   const [dimensions, setDimensions] = useState({ width: 1200, height: 800 });
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
-  const [tooltip, setTooltip] = useState<{ x: number; y: number; title: string; text: string } | null>(null);
+  const [tooltip, setTooltip] = useState<{ x: number; y: number; title: string; text: string; link?: string } | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -54,6 +55,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
             nodeType: 'tool' as const,
             description: t.description,
             category: cat,
+            link: t.link,
           })),
         })),
     };
@@ -62,14 +64,23 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
   const { nodes, links } = useMemo(() => {
     const root = d3.hierarchy(treeData);
     const radius = Math.min(dimensions.width, dimensions.height) * 0.38;
+
+    // Count total visible leaf nodes for better separation
+    const totalLeaves = root.leaves().length;
+    const minSep = totalLeaves > 30 ? 0.6 : 0.8;
+
     const layout = d3.tree<TreeNode>()
       .size([2 * Math.PI, radius])
-      .separation((a, b) => (a.parent === b.parent ? 1 : 1.5) / a.depth);
+      .separation((a, b) => {
+        if (a.parent === b.parent) return 1;
+        // Give more space between different categories
+        return 2.5 / Math.max(a.depth, 1);
+      });
     layout(root as any);
     root.each((node: any) => {
       if (node.depth === 0) node.y = 0;
-      else if (node.depth === 1) node.y = radius * 0.5;
-      else node.y = radius * 0.95;
+      else if (node.depth === 1) node.y = radius * 0.4;
+      else node.y = radius * 1.05;
     });
     return { nodes: root.descendants(), links: root.links() };
   }, [treeData, dimensions]);
@@ -84,7 +95,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
         g.attr('transform', transform.toString());
       });
     svg.call(zoom);
-    svg.call(zoom.transform, d3.zoomIdentity.translate(dimensions.width / 2, dimensions.height / 2).scale(0.85));
+    svg.call(zoom.transform, d3.zoomIdentity.translate(dimensions.width / 2, dimensions.height / 2).scale(0.75));
     return () => { svg.on('.zoom', null); };
   }, [dimensions.width, dimensions.height]);
 
@@ -108,6 +119,14 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
   const linkPathGen = useMemo(() => {
     return (d3.linkRadial() as any).angle((d: any) => d.x).radius((d: any) => d.y);
   }, []);
+
+  const handleNodeClick = useCallback((d: TreeNode) => {
+    if (d.nodeType === 'category') {
+      toggleCollapse(d.name);
+    } else if (d.nodeType === 'tool' && d.link) {
+      window.open(d.link, '_blank', 'noopener,noreferrer');
+    }
+  }, [toggleCollapse]);
 
   return (
     <div ref={containerRef} className="w-full h-full relative">
@@ -156,6 +175,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
             const angle = (n.x * 180 / Math.PI) - 90;
             const flip = n.x >= Math.PI;
             const isHovered = hoveredNode === d.name;
+            const hasLink = isTool && d.link;
 
             return (
               <g
@@ -163,8 +183,8 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                 transform={`translate(${cx},${cy})`}
                 opacity={opacity}
                 style={{ transition: 'opacity 0.3s' }}
-                className="cursor-pointer"
-                onClick={() => { if (isCategory) toggleCollapse(d.name); }}
+                className={hasLink ? 'cursor-pointer' : isCategory ? 'cursor-pointer' : 'cursor-default'}
+                onClick={() => handleNodeClick(d)}
                 onMouseEnter={(e) => {
                   setHoveredNode(d.name);
                   if (d.description || isCategory) {
@@ -174,6 +194,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                       y: e.clientY - svgRect.top - 10,
                       title: d.name,
                       text: d.description || `Click to ${collapsed.has(d.name) ? 'expand' : 'collapse'}`,
+                      link: d.link,
                     });
                   }
                 }}
@@ -209,6 +230,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                     fontWeight={isCategory ? 700 : 400}
                     className="pointer-events-none select-none"
                     fontFamily="system-ui, sans-serif"
+                    textDecoration={isTool && isHovered && d.link ? 'underline' : 'none'}
                   >
                     {d.name}
                   </text>
@@ -234,6 +256,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
         >
           <div className="font-semibold text-xs text-foreground">{tooltip.title}</div>
           {tooltip.text && <div className="text-[11px] text-muted-foreground mt-0.5">{tooltip.text}</div>}
+          {tooltip.link && <div className="text-[10px] text-primary mt-1">Click to visit →</div>}
         </div>
       )}
     </div>
