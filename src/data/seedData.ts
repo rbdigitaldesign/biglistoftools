@@ -267,7 +267,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Copilot", category: "Generative text tools",
     description: "Conversational AI assistant and productivity support",
-    link: "https://copilot.microsoft.com",
+    link: "https://copilot.microsoft.com/",
     life_domains: ['Learning and study', 'Productivity and organisation', 'Career and employability'],
     impact_tags: ['Saves time', 'Improves quality'],
     student_examples: ['Summarise lecture notes quickly', 'Draft emails to supervisors', 'Get help understanding complex topics', 'Prepare for interviews'],
@@ -307,7 +307,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Comet", category: "AI in-built browsers",
     description: "AI assisted web browsing and research environment",
-    link: "https://www.cometbrowser.com",
+    link: "https://www.perplexity.ai/comet",
     life_domains: ['Research and academic work', 'Learning and study', 'Productivity and organisation'],
     impact_tags: ['Saves time', 'Improves understanding'],
     student_examples: ['Research a topic while browsing', 'Summarise web pages as you go'],
@@ -315,7 +315,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Atlas", category: "AI in-built browsers",
     description: "AI browsing and research workspace inside ChatGPT",
-    link: "https://chat.openai.com",
+    link: "https://chatgpt.com/atlas/",
     life_domains: ['Research and academic work', 'Learning and study'],
     impact_tags: ['Saves time', 'Improves understanding'],
     student_examples: ['Deep research within ChatGPT', 'Explore interconnected topics'],
@@ -323,7 +323,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "LM Studio", category: "Local AI on your computer",
     description: "Run large language models locally on your device",
-    link: "https://lmstudio.ai",
+    link: "https://lmstudio.ai/",
     life_domains: ['Digital skills and development', 'Learning and study'],
     impact_tags: ['Improves understanding', 'Supports creativity'],
     student_examples: ['Experiment with AI models offline', 'Learn how LLMs work hands-on'],
@@ -331,7 +331,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "DALL·E", category: "Generative image tools",
     description: "Text to image generation",
-    link: "https://openai.com/dall-e-3",
+    link: "https://openai.com/dall-e",
     life_domains: ['Creativity and expression', 'Communication and collaboration'],
     impact_tags: ['Supports creativity', 'Saves time'],
     student_examples: ['Create illustrations for presentations', 'Generate concept art for projects', 'Design social media graphics'],
@@ -339,7 +339,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Midjourney", category: "Generative image tools",
     description: "High fidelity artistic image generation",
-    link: "https://www.midjourney.com",
+    link: "https://www.midjourney.com/",
     life_domains: ['Creativity and expression'],
     impact_tags: ['Supports creativity', 'Improves quality'],
     student_examples: ['Create high-quality art for portfolios', 'Generate mood boards for design projects'],
@@ -347,7 +347,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Stable Diffusion", category: "Generative image tools",
     description: "Open source image generation",
-    link: "https://stability.ai",
+    link: "https://stability.ai/",
     life_domains: ['Creativity and expression', 'Digital skills and development'],
     impact_tags: ['Supports creativity', 'Improves understanding'],
     student_examples: ['Run image generation locally', 'Learn about generative AI techniques'],
@@ -355,7 +355,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Firefly", category: "Generative image tools",
     description: "Commercial safe generative image creation",
-    link: "https://firefly.adobe.com",
+    link: "https://firefly.adobe.com/",
     life_domains: ['Creativity and expression', 'Career and employability'],
     impact_tags: ['Supports creativity', 'Improves quality'],
     student_examples: ['Create commercially safe images for projects', 'Enhance photos for presentations'],
@@ -363,7 +363,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Canva AI", category: "Generative image tools",
     description: "AI assisted image and design creation",
-    link: "https://www.canva.com/ai-image-generator",
+    link: "https://www.canva.com/",
     life_domains: ['Creativity and expression', 'Communication and collaboration', 'Career and employability'],
     impact_tags: ['Saves time', 'Supports creativity', 'Improves quality'],
     student_examples: ['Design posters and flyers', 'Create social media content', 'Build a visual CV'],
@@ -371,7 +371,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Runway Gen-3", category: "Generative video tools",
     description: "Text to video generation",
-    link: "https://runwayml.com",
+    link: "https://runwayml.com/",
     life_domains: ['Creativity and expression'],
     impact_tags: ['Supports creativity', 'Saves time'],
     student_examples: ['Generate video clips for projects', 'Create visual effects for film studies'],
@@ -379,7 +379,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Pika", category: "Generative video tools",
     description: "Prompt based video creation",
-    link: "https://pika.art",
+    link: "https://pika.art/",
     life_domains: ['Creativity and expression'],
     impact_tags: ['Supports creativity', 'Saves time'],
     student_examples: ['Create short video content from text', 'Animate still images for presentations'],
@@ -387,7 +387,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Synthesia", category: "Generative video tools",
     description: "AI avatar video generation",
-    link: "https://www.synthesia.io",
+    link: "https://www.synthesia.io/",
     life_domains: ['Creativity and expression', 'Communication and collaboration'],
     impact_tags: ['Saves time', 'Supports creativity'],
     student_examples: ['Create video presentations without filming', 'Make training videos for group projects'],
@@ -395,7 +395,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Dream Machine", category: "Generative video tools",
     description: "AI video generation from prompts",
-    link: "https://lumalabs.ai/dream-machine",
+    link: "https://lumalabs.ai/",
     life_domains: ['Creativity and expression'],
     impact_tags: ['Supports creativity'],
     student_examples: ['Generate concept videos', 'Create visual storytelling content'],
@@ -403,7 +403,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Descript", category: "Generative video tools",
     description: "AI assisted editing and overdubbing",
-    link: "https://www.descript.com",
+    link: "https://www.descript.com/",
     life_domains: ['Creativity and expression', 'Communication and collaboration'],
     impact_tags: ['Saves time', 'Improves quality'],
     student_examples: ['Edit podcast recordings', 'Remove filler words from presentations', 'Overdub corrections in audio'],
@@ -411,7 +411,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "HeyGen", category: "Generative video tools",
     description: "AI talking avatars and video presentation generation",
-    link: "https://www.heygen.com",
+    link: "https://www.heygen.com/",
     life_domains: ['Creativity and expression', 'Communication and collaboration', 'Career and employability'],
     impact_tags: ['Saves time', 'Supports creativity'],
     student_examples: ['Create video introductions', 'Make presentation recordings with AI avatars'],
@@ -419,7 +419,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "LipsyncAI", category: "Generative video tools",
     description: "Automated lip synchronisation for generated video",
-    link: "https://www.lipsync.ai",
+    link: "https://lipsyncai.net/",
     life_domains: ['Creativity and expression'],
     impact_tags: ['Improves quality', 'Supports creativity'],
     student_examples: ['Sync audio to video for film projects', 'Create dubbed content'],
@@ -427,7 +427,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "NotebookLM", category: "Text to speech summary tools",
     description: "AI research assistant and audio summaries",
-    link: "https://notebooklm.google.com",
+    link: "https://notebooklm.google/",
     life_domains: ['Learning and study', 'Research and academic work'],
     impact_tags: ['Saves time', 'Improves understanding', 'Reduces stress'],
     student_examples: ['Turn papers into audio summaries for commuting', 'Generate study guides from notes', 'Cross-reference multiple sources quickly'],
@@ -435,7 +435,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Google Translate", category: "Translation tools",
     description: "Machine translation between languages",
-    link: "https://translate.google.com",
+    link: "https://translate.google.com.au/",
     life_domains: ['Daily living and practical tasks', 'Communication and collaboration', 'Learning and study'],
     impact_tags: ['Saves time', 'Reduces stress'],
     student_examples: ['Translate study materials', 'Communicate with international peers', 'Understand foreign language sources'],
@@ -443,7 +443,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "ElevenLabs", category: "Audio, music, and voice generation",
     description: "Voice cloning and text to speech",
-    link: "https://elevenlabs.io",
+    link: "https://elevenlabs.io/",
     life_domains: ['Creativity and expression', 'Communication and collaboration'],
     impact_tags: ['Supports creativity', 'Saves time'],
     student_examples: ['Add narration to video projects', 'Create podcast content', 'Generate voiceovers for presentations'],
@@ -467,7 +467,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Suno", category: "Audio, music, and voice generation",
     description: "Text to song generation",
-    link: "https://suno.com",
+    link: "https://suno.ai/",
     life_domains: ['Creativity and expression', 'Wellbeing and personal growth'],
     impact_tags: ['Supports creativity'],
     student_examples: ['Create songs for music coursework', 'Make jingles for media projects', 'Explore music creation as a hobby'],
@@ -483,7 +483,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Ghostwriter", category: "Coding and development assistants",
     description: "In editor AI coding assistant",
-    link: "https://replit.com/ai",
+    link: "https://replit.com/",
     life_domains: ['Digital skills and development', 'Learning and study'],
     impact_tags: ['Saves time', 'Improves understanding'],
     student_examples: ['Code in the browser with AI help', 'Learn to code interactively'],
@@ -491,7 +491,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "CodeWhisperer", category: "Coding and development assistants",
     description: "AI coding assistant for AWS workflows",
-    link: "https://aws.amazon.com/q/developer",
+    link: "https://aws.amazon.com/codewhisperer/",
     life_domains: ['Digital skills and development', 'Career and employability'],
     impact_tags: ['Saves time', 'Automates routine work'],
     student_examples: ['Build cloud-based projects', 'Learn AWS services with AI guidance'],
@@ -499,7 +499,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Tabnine", category: "Coding and development assistants",
     description: "Predictive code completions",
-    link: "https://www.tabnine.com",
+    link: "https://www.tabnine.com/",
     life_domains: ['Digital skills and development'],
     impact_tags: ['Saves time', 'Automates routine work'],
     student_examples: ['Speed up coding assignments', 'Reduce typos and syntax errors'],
@@ -507,7 +507,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Cursor", category: "Coding and development assistants",
     description: "AI native development environment",
-    link: "https://cursor.sh",
+    link: "https://cursor.sh/",
     life_domains: ['Digital skills and development', 'Learning and study', 'Career and employability'],
     impact_tags: ['Saves time', 'Improves quality', 'Automates routine work'],
     student_examples: ['Build full projects with AI pair programming', 'Refactor and improve code quality', 'Learn new frameworks faster'],
@@ -515,7 +515,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Notion AI", category: "Productivity and knowledge management",
     description: "Integrated workspace AI",
-    link: "https://www.notion.so/product/ai",
+    link: "https://www.notion.so/",
     life_domains: ['Productivity and organisation', 'Learning and study', 'Communication and collaboration'],
     impact_tags: ['Saves time', 'Automates routine work', 'Reduces stress'],
     student_examples: ['Organise all your coursework in one place', 'Summarise meeting notes', 'Create a semester planner', 'Draft emails and documents'],
@@ -523,7 +523,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Coda AI", category: "Productivity and knowledge management",
     description: "Document automation and workflow logic",
-    link: "https://coda.io/product/ai",
+    link: "https://coda.io/",
     life_domains: ['Productivity and organisation'],
     impact_tags: ['Automates routine work', 'Saves time'],
     student_examples: ['Build automated assignment trackers', 'Create smart to-do lists'],
@@ -531,7 +531,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Slack AI", category: "Productivity and knowledge management",
     description: "AI workplace assistant and summaries",
-    link: "https://slack.com/features/ai",
+    link: "https://slack.com/",
     life_domains: ['Communication and collaboration', 'Productivity and organisation'],
     impact_tags: ['Saves time', 'Reduces stress'],
     student_examples: ['Catch up on group chat summaries', 'Search team conversations efficiently'],
@@ -539,7 +539,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Zapier AI", category: "Productivity and knowledge management",
     description: "Automation and workflow orchestration",
-    link: "https://zapier.com/ai",
+    link: "https://zapier.com/",
     life_domains: ['Productivity and organisation', 'Daily living and practical tasks'],
     impact_tags: ['Automates routine work', 'Saves time'],
     student_examples: ['Auto-save email attachments to cloud storage', 'Get deadline reminders across apps'],
@@ -619,7 +619,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Paperpal", category: "Academic writing and review",
     description: "Academic writing enhancement",
-    link: "https://paperpal.com",
+    link: "https://paperpal.com/home",
     life_domains: ['Research and academic work', 'Learning and study'],
     impact_tags: ['Improves quality', 'Reduces stress'],
     student_examples: ['Polish academic writing style', 'Check grammar in research papers'],
@@ -627,7 +627,7 @@ export const SEED_TOOLS: Tool[] = [
   {
     id: id(), name: "Thesify", category: "Academic writing and review",
     description: "Editing and structured feedback",
-    link: "https://thesify.ai",
+    link: "https://app.thesify.ai/",
     life_domains: ['Research and academic work', 'Learning and study'],
     impact_tags: ['Improves quality', 'Improves understanding'],
     student_examples: ['Get structured feedback on thesis drafts', 'Improve argument structure'],
