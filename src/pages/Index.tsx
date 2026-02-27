@@ -1,12 +1,27 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from 'react';
+import Header from '@/components/Header';
+import ConceptMap from '@/components/ConceptMap';
+import Legend from '@/components/Legend';
+import SuggestToolDrawer from '@/components/SuggestToolDrawer';
+import { useApp } from '@/context/AppContext';
 
 const Index = () => {
+  const { tools } = useApp();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="h-screen flex flex-col bg-background">
+      <Header
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSuggestClick={() => setDrawerOpen(true)}
+      />
+      <div className="flex-1 relative overflow-hidden">
+        <ConceptMap tools={tools} searchQuery={searchQuery} />
+        <Legend />
       </div>
+      <SuggestToolDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
     </div>
   );
 };
