@@ -2,6 +2,7 @@ import { Search, Plus, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
+import { useApp } from '@/context/AppContext';
 
 interface HeaderProps {
   searchQuery: string;
@@ -10,9 +11,30 @@ interface HeaderProps {
 }
 
 const Header = ({ searchQuery, onSearchChange, onSuggestClick }: HeaderProps) => {
+  const { viewMode, setViewMode } = useApp();
+
   return (
     <header className="h-14 border-b border-border bg-card/80 backdrop-blur-sm flex items-center px-4 gap-3 z-50 relative">
-      <h1 className="text-sm font-bold text-foreground whitespace-nowrap tracking-tight">AI Tools Concept Map</h1>
+      <h1 className="text-sm font-bold text-foreground whitespace-nowrap tracking-tight">
+        Student Life AI Explorer
+      </h1>
+
+      {/* View toggle */}
+      <div className="flex items-center bg-secondary rounded-md p-0.5 ml-2">
+        <button
+          onClick={() => setViewMode('domains')}
+          className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors ${viewMode === 'domains' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+        >
+          Life Domains
+        </button>
+        <button
+          onClick={() => setViewMode('categories')}
+          className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors ${viewMode === 'categories' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+        >
+          Tool Categories
+        </button>
+      </div>
+
       <div className="relative flex-1 max-w-sm ml-4">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input

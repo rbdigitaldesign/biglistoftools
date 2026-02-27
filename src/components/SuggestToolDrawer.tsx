@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useApp } from '@/context/AppContext';
-import { CATEGORY_COLORS, AVAILABLE_TAGS } from '@/data/seedData';
+import { CATEGORY_COLORS, AVAILABLE_TAGS, LIFE_DOMAINS, IMPACT_TAGS } from '@/data/seedData';
 import { CheckCircle2 } from 'lucide-react';
 
 interface Props {
@@ -24,6 +24,8 @@ const SuggestToolDrawer = ({ open, onOpenChange }: Props) => {
   const [description, setDescription] = useState('');
   const [link, setLink] = useState('');
   const [tags, setTags] = useState<string[]>([]);
+  const [lifeDomains, setLifeDomains] = useState<string[]>([]);
+  const [impactTags, setImpactTags] = useState<string[]>([]);
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -55,6 +57,8 @@ const SuggestToolDrawer = ({ open, onOpenChange }: Props) => {
       description: description.trim(),
       link: link.trim() || undefined,
       tags: tags.length > 0 ? tags : undefined,
+      life_domains: lifeDomains.length > 0 ? lifeDomains : undefined,
+      impact_tags: impactTags.length > 0 ? impactTags : undefined,
       submitter_email: email.trim() || undefined,
     });
     setSubmitted(true);
@@ -65,8 +69,9 @@ const SuggestToolDrawer = ({ open, onOpenChange }: Props) => {
       setTimeout(() => {
         setSubmitted(false);
         setName(''); setCategory(''); setNewCategory('');
-        setDescription(''); setLink(''); setTags([]); setEmail('');
-        setErrors({});
+        setDescription(''); setLink(''); setTags([]);
+        setLifeDomains([]); setImpactTags([]);
+        setEmail(''); setErrors({});
       }, 300);
     }
     onOpenChange(isOpen);
@@ -121,6 +126,40 @@ const SuggestToolDrawer = ({ open, onOpenChange }: Props) => {
               <Label htmlFor="tool-link">Website link</Label>
               <Input id="tool-link" value={link} onChange={e => setLink(e.target.value)} placeholder="https://..." />
               {errors.link && <p className="text-xs text-destructive mt-1">{errors.link}</p>}
+            </div>
+
+            <div>
+              <Label>Life domains this supports</Label>
+              <div className="grid grid-cols-2 gap-1.5 mt-1.5">
+                {LIFE_DOMAINS.map(d => (
+                  <label key={d} className="flex items-center gap-1.5 text-[11px] cursor-pointer">
+                    <Checkbox
+                      checked={lifeDomains.includes(d)}
+                      onCheckedChange={(checked) => {
+                        setLifeDomains(prev => checked ? [...prev, d] : prev.filter(x => x !== d));
+                      }}
+                    />
+                    {d}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <Label>Impact tags</Label>
+              <div className="grid grid-cols-2 gap-1.5 mt-1.5">
+                {IMPACT_TAGS.map(tag => (
+                  <label key={tag} className="flex items-center gap-1.5 text-[11px] cursor-pointer">
+                    <Checkbox
+                      checked={impactTags.includes(tag)}
+                      onCheckedChange={(checked) => {
+                        setImpactTags(prev => checked ? [...prev, tag] : prev.filter(x => x !== tag));
+                      }}
+                    />
+                    {tag}
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div>
