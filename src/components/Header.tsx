@@ -16,7 +16,7 @@ const Header = ({ searchQuery, onSearchChange, onSuggestClick }: HeaderProps) =>
   return (
     <header className="h-14 border-b border-border bg-card/80 backdrop-blur-sm flex items-center px-4 gap-3 z-50 relative">
       <h1 className="text-sm font-bold text-foreground whitespace-nowrap tracking-tight">
-        Student Life AI Explorer
+        The Big List of Tools
       </h1>
 
       {/* View toggle */}
