@@ -236,34 +236,43 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     });
   }, []);
 
+  const isImpactMatch = useCallback((name: string) => {
+    return impactFilteredTools ? impactFilteredTools.has(name) : false;
+  }, [impactFilteredTools]);
+
   const getOpacity = useCallback((name: string, nodeType: string, groupKey?: string) => {
     // Search filtering
     if (searchQuery) {
       if (nodeType === 'root') return 1;
-      if (nodeType === 'tool' && !isMatch(name)) return 0.12;
+      if (nodeType === 'tool' && !isMatch(name)) return 0.08;
       if (nodeType === 'group') {
-        // check if any tool in this group matches
         const groupTools = groups[name] || [];
-        if (!groupTools.some(t => isMatch(t.name)) && !isMatch(name)) return 0.12;
+        if (!groupTools.some(t => isMatch(t.name)) && !isMatch(name)) return 0.08;
       }
     }
     // Scenario / day-in-the-life highlighting
     if (highlightedTools) {
-      if (nodeType === 'tool' && !highlightedTools.has(name)) return 0.15;
-      if (nodeType === 'group' && highlightedDomains && !highlightedDomains.has(name)) return 0.15;
+      if (nodeType === 'tool' && !highlightedTools.has(name)) return 0.08;
+      if (nodeType === 'group' && highlightedDomains && !highlightedDomains.has(name)) return 0.08;
     }
     // Impact tag filtering
     if (impactFilteredTools) {
-      if (nodeType === 'tool' && !impactFilteredTools.has(name)) return 0.15;
+      if (nodeType === 'tool' && !impactFilteredTools.has(name)) return 0.06;
+      if (nodeType === 'group') {
+        const groupTools = groups[name] || [];
+        if (!groupTools.some(t => impactFilteredTools.has(t.name))) return 0.1;
+      }
     }
     return 1;
   }, [searchQuery, isMatch, highlightedTools, highlightedDomains, impactFilteredTools, groups]);
 
   const getLinkOpacity = useCallback((groupKey: string, targetName?: string) => {
-    if (searchQuery && targetName && !isMatch(targetName)) return 0.06;
-    if (highlightedDomains && !highlightedDomains.has(groupKey)) return 0.06;
+    if (searchQuery && targetName && !isMatch(targetName)) return 0.04;
+    if (highlightedDomains && !highlightedDomains.has(groupKey)) return 0.04;
+    if (impactFilteredTools && targetName && !impactFilteredTools.has(targetName)) return 0.04;
+    if (impactFilteredTools && targetName && impactFilteredTools.has(targetName)) return 0.7;
     return 0.3;
-  }, [searchQuery, isMatch, highlightedDomains]);
+  }, [searchQuery, isMatch, highlightedDomains, impactFilteredTools]);
 
   return (
     <div ref={containerRef} className="w-full h-full relative">
@@ -293,9 +302,10 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
             const isRoot = node.nodeType === 'root';
             const isGroup = node.nodeType === 'group';
             const isTool = node.nodeType === 'tool';
-            const r = isRoot ? 42 : isGroup ? 20 : 12;
+            const isFilterMatch = isTool && impactFilteredTools && isImpactMatch(node.name);
+            const r = isRoot ? 42 : isGroup ? 20 : (isFilterMatch ? 15 : 12);
             const catColor = colorMap[node.groupKey || ''];
-            const fill = isRoot ? '#1e293b' : isGroup ? (catColor?.color || '#64748b') : (catColor?.light || '#e2e8f0');
+            const fill = isRoot ? '#1e293b' : isGroup ? (catColor?.color || '#64748b') : (isFilterMatch ? (catColor?.color || '#3b82f6') : (catColor?.light || '#e2e8f0'));
             const opacity = getOpacity(node.name, node.nodeType, node.groupKey);
             const isHovered = hoveredNode === node.name;
             const isSelected = selectedTool?.name === node.name;
@@ -376,9 +386,9 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                     dx={flip ? -(r + 6) : r + 6}
                     dy="0.35em"
                     textAnchor={flip ? 'end' : 'start'}
-                    fill="#334155"
-                    fontSize={9}
-                    fontWeight={400}
+                    fill={isFilterMatch ? (catColor?.color || '#1e293b') : '#334155'}
+                    fontSize={isFilterMatch ? 11 : 9}
+                    fontWeight={isFilterMatch ? 700 : 400}
                     className="pointer-events-none select-none"
                     fontFamily="system-ui, sans-serif"
                     textDecoration={isHovered && hasLink ? 'underline' : 'none'}
@@ -388,6 +398,12 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                 )}
                 {searchQuery && isMatch(node.name) && isTool && (
                   <circle r={r + 4} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={2} opacity={0.6} />
+                )}
+                {isFilterMatch && (
+                  <>
+                    <circle r={r + 6} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={2.5} opacity={0.5} />
+                    <circle r={r + 10} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={1} opacity={0.2} />
+                  </>
                 )}
               </g>
             );
