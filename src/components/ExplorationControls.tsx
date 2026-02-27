@@ -13,9 +13,7 @@ const ExplorationControls = () => {
 
   const toggleImpactTag = (tag: string) => {
     setActiveImpactTags(
-      activeImpactTags.includes(tag)
-        ? activeImpactTags.filter(t => t !== tag)
-        : [...activeImpactTags, tag]
+      activeImpactTags.includes(tag) ? [] : [tag]
     );
   };
 
