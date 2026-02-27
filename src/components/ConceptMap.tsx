@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import * as d3 from 'd3';
-import { Tool, CATEGORY_COLORS } from '@/data/seedData';
+import { Tool, CATEGORY_COLORS, DOMAIN_COLORS } from '@/data/seedData';
+import { useApp, ViewMode } from '@/context/AppContext';
 
 interface Props {
   tools: Tool[];
   searchQuery: string;
 }
 
-interface TreeNode {
+interface MapNode {
   name: string;
-  nodeType: 'root' | 'category' | 'tool';
+  nodeType: 'root' | 'group' | 'tool';
   description?: string;
-  category?: string;
+  groupKey?: string;
   link?: string;
-  children?: TreeNode[];
+  toolRef?: Tool;
 }
 
 const ConceptMap = ({ tools, searchQuery }: Props) => {
+  const { viewMode, activeScenario, activeTimeSegment, explorationMode, selectedTool, setSelectedTool, activeImpactTags } = useApp();
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const gRef = useRef<SVGGElement>(null);
@@ -35,55 +37,164 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     return () => ro.disconnect();
   }, []);
 
-  const treeData = useMemo((): TreeNode => {
-    const grouped: Record<string, Tool[]> = {};
-    tools.forEach(t => {
-      if (!grouped[t.category]) grouped[t.category] = [];
-      grouped[t.category].push(t);
-    });
-    return {
-      name: 'AI Tools',
-      nodeType: 'root',
-      children: Object.entries(grouped)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([cat, catTools]) => ({
-          name: cat,
-          nodeType: 'category' as const,
-          category: cat,
-          children: collapsed.has(cat) ? undefined : catTools.map(t => ({
-            name: t.name,
-            nodeType: 'tool' as const,
-            description: t.description,
-            category: cat,
-            link: t.link,
-          })),
-        })),
-    };
-  }, [tools, collapsed]);
+  const colorMap = viewMode === 'domains' ? DOMAIN_COLORS : CATEGORY_COLORS;
+  const rootLabel = viewMode === 'domains' ? 'How AI supports your life & learning' : 'AI Tools';
 
-  const { nodes, links } = useMemo(() => {
-    const root = d3.hierarchy(treeData);
-    const radius = Math.min(dimensions.width, dimensions.height) * 0.38;
-
-    // Count total visible leaf nodes for better separation
-    const totalLeaves = root.leaves().length;
-    const minSep = totalLeaves > 30 ? 0.6 : 0.8;
-
-    const layout = d3.tree<TreeNode>()
-      .size([2 * Math.PI, radius])
-      .separation((a, b) => {
-        if (a.parent === b.parent) return 1;
-        // Give more space between different categories
-        return 2.5 / Math.max(a.depth, 1);
+  // Build groups
+  const groups = useMemo(() => {
+    const map: Record<string, Tool[]> = {};
+    if (viewMode === 'domains') {
+      tools.forEach(t => {
+        const domains = t.life_domains?.length ? t.life_domains : ['Learning and study'];
+        domains.forEach(d => {
+          if (!map[d]) map[d] = [];
+          if (!map[d].find(x => x.id === t.id)) map[d].push(t);
+        });
       });
-    layout(root as any);
-    root.each((node: any) => {
-      if (node.depth === 0) node.y = 0;
-      else if (node.depth === 1) node.y = radius * 0.4;
-      else node.y = radius * 1.05;
+    } else {
+      tools.forEach(t => {
+        if (!map[t.category]) map[t.category] = [];
+        map[t.category].push(t);
+      });
+    }
+    return map;
+  }, [tools, viewMode]);
+
+  // Highlighted tools/domains based on scenario or day-in-the-life
+  const highlightedTools = useMemo(() => {
+    if (explorationMode === 'scenario' && activeScenario) return new Set(activeScenario.tools);
+    if (explorationMode === 'day-in-the-life' && activeTimeSegment) return new Set(activeTimeSegment.tools);
+    return null;
+  }, [explorationMode, activeScenario, activeTimeSegment]);
+
+  const highlightedDomains = useMemo(() => {
+    if (explorationMode === 'scenario' && activeScenario) return new Set(activeScenario.domains);
+    if (explorationMode === 'day-in-the-life' && activeTimeSegment) return new Set(activeTimeSegment.domains);
+    return null;
+  }, [explorationMode, activeScenario, activeTimeSegment]);
+
+  // Impact tag filtering
+  const impactFilteredTools = useMemo(() => {
+    if (activeImpactTags.length === 0) return null;
+    return new Set(tools.filter(t => t.impact_tags?.some(tag => activeImpactTags.includes(tag))).map(t => t.name));
+  }, [tools, activeImpactTags]);
+
+  // Build tree data for D3 (single tool node even if in multiple domains - we use the tree for categories view, and a custom layout for domains)
+  // For domains view with multi-parent, we can't use a pure tree. Instead we'll use a radial layout with a force-based approach for shared nodes.
+  // Simplification: use the tree layout but deduplicate tool nodes and draw extra links
+  
+  const { nodePositions, linkData } = useMemo(() => {
+    const groupEntries = Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+    const totalGroups = groupEntries.length;
+    const radius = Math.min(dimensions.width, dimensions.height) * 0.38;
+    const groupRadius = radius * 0.4;
+    const toolRadius = radius * 1.05;
+
+    // Place groups evenly around the circle
+    const groupPositions: Record<string, { x: number; y: number; angle: number }> = {};
+    groupEntries.forEach(([name], i) => {
+      const angle = (i / totalGroups) * 2 * Math.PI - Math.PI / 2;
+      groupPositions[name] = {
+        x: groupRadius * Math.cos(angle),
+        y: groupRadius * Math.sin(angle),
+        angle,
+      };
     });
-    return { nodes: root.descendants(), links: root.links() };
-  }, [treeData, dimensions]);
+
+    // For tool nodes: if domains view, deduplicate and find average position
+    const toolSet = new Map<string, { tool: Tool; groups: string[] }>();
+    groupEntries.forEach(([groupName, groupTools]) => {
+      groupTools.forEach(t => {
+        if (toolSet.has(t.name)) {
+          toolSet.get(t.name)!.groups.push(groupName);
+        } else {
+          toolSet.set(t.name, { tool: t, groups: [groupName] });
+        }
+      });
+    });
+
+    // Place tool nodes: spread them around the outer ring
+    // Sort tools by their primary group angle for nice layout
+    const toolEntries = Array.from(toolSet.entries()).sort(([, a], [, b]) => {
+      const aAngle = groupPositions[a.groups[0]]?.angle ?? 0;
+      const bAngle = groupPositions[b.groups[0]]?.angle ?? 0;
+      return aAngle - bAngle;
+    });
+
+    const toolPositions: Record<string, { x: number; y: number; angle: number }> = {};
+    const totalTools = toolEntries.length;
+    toolEntries.forEach(([name], i) => {
+      const angle = (i / totalTools) * 2 * Math.PI - Math.PI / 2;
+      toolPositions[name] = {
+        x: toolRadius * Math.cos(angle),
+        y: toolRadius * Math.sin(angle),
+        angle,
+      };
+    });
+
+    // Build nodes array
+    const nodes: Array<{ name: string; nodeType: 'root' | 'group' | 'tool'; x: number; y: number; angle: number; groupKey?: string; tool?: Tool; isCollapsed?: boolean }> = [];
+    nodes.push({ name: rootLabel, nodeType: 'root', x: 0, y: 0, angle: 0 });
+    
+    groupEntries.forEach(([name]) => {
+      nodes.push({
+        name,
+        nodeType: 'group',
+        x: groupPositions[name].x,
+        y: groupPositions[name].y,
+        angle: groupPositions[name].angle,
+        groupKey: name,
+        isCollapsed: collapsed.has(name),
+      });
+    });
+
+    // Only add tools for non-collapsed groups
+    const visibleTools = new Set<string>();
+    toolEntries.forEach(([name, { tool, groups: toolGroups }]) => {
+      const anyExpanded = toolGroups.some(g => !collapsed.has(g));
+      if (anyExpanded) {
+        visibleTools.add(name);
+        nodes.push({
+          name,
+          nodeType: 'tool',
+          x: toolPositions[name].x,
+          y: toolPositions[name].y,
+          angle: toolPositions[name].angle,
+          groupKey: toolGroups[0],
+          tool,
+        });
+      }
+    });
+
+    // Build links
+    const links: Array<{ source: { x: number; y: number }; target: { x: number; y: number }; groupKey: string; isRootLink: boolean }> = [];
+    
+    // Root to groups
+    groupEntries.forEach(([name]) => {
+      links.push({
+        source: { x: 0, y: 0 },
+        target: groupPositions[name],
+        groupKey: name,
+        isRootLink: true,
+      });
+    });
+
+    // Groups to tools
+    toolEntries.forEach(([name, { groups: toolGroups }]) => {
+      if (!visibleTools.has(name)) return;
+      toolGroups.forEach(g => {
+        if (collapsed.has(g)) return;
+        links.push({
+          source: groupPositions[g],
+          target: toolPositions[name],
+          groupKey: g,
+          isRootLink: false,
+        });
+      });
+    });
+
+    return { nodePositions: nodes, linkData: links };
+  }, [groups, dimensions, collapsed, rootLabel]);
 
   useEffect(() => {
     if (!svgRef.current || !gRef.current) return;
@@ -99,102 +210,107 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     return () => { svg.on('.zoom', null); };
   }, [dimensions.width, dimensions.height]);
 
-  const project = useCallback((angle: number, r: number): [number, number] => {
-    return [r * Math.cos(angle - Math.PI / 2), r * Math.sin(angle - Math.PI / 2)];
-  }, []);
-
   const isMatch = useCallback((name: string) => {
     if (!searchQuery) return true;
     return name.toLowerCase().includes(searchQuery.toLowerCase());
   }, [searchQuery]);
 
-  const toggleCollapse = useCallback((cat: string) => {
+  const toggleCollapse = useCallback((group: string) => {
     setCollapsed(prev => {
       const next = new Set(prev);
-      next.has(cat) ? next.delete(cat) : next.add(cat);
+      next.has(group) ? next.delete(group) : next.add(group);
       return next;
     });
   }, []);
 
-  const linkPathGen = useMemo(() => {
-    return (d3.linkRadial() as any).angle((d: any) => d.x).radius((d: any) => d.y);
-  }, []);
-
-  const handleNodeClick = useCallback((d: TreeNode) => {
-    if (d.nodeType === 'category') {
-      toggleCollapse(d.name);
-    } else if (d.nodeType === 'tool' && d.link) {
-      window.open(d.link, '_blank', 'noopener,noreferrer');
+  const getOpacity = useCallback((name: string, nodeType: string, groupKey?: string) => {
+    // Search filtering
+    if (searchQuery) {
+      if (nodeType === 'root') return 1;
+      if (nodeType === 'tool' && !isMatch(name)) return 0.12;
+      if (nodeType === 'group') {
+        // check if any tool in this group matches
+        const groupTools = groups[name] || [];
+        if (!groupTools.some(t => isMatch(t.name)) && !isMatch(name)) return 0.12;
+      }
     }
-  }, [toggleCollapse]);
+    // Scenario / day-in-the-life highlighting
+    if (highlightedTools) {
+      if (nodeType === 'tool' && !highlightedTools.has(name)) return 0.15;
+      if (nodeType === 'group' && highlightedDomains && !highlightedDomains.has(name)) return 0.15;
+    }
+    // Impact tag filtering
+    if (impactFilteredTools) {
+      if (nodeType === 'tool' && !impactFilteredTools.has(name)) return 0.15;
+    }
+    return 1;
+  }, [searchQuery, isMatch, highlightedTools, highlightedDomains, impactFilteredTools, groups]);
+
+  const getLinkOpacity = useCallback((groupKey: string, targetName?: string) => {
+    if (searchQuery && targetName && !isMatch(targetName)) return 0.06;
+    if (highlightedDomains && !highlightedDomains.has(groupKey)) return 0.06;
+    return 0.3;
+  }, [searchQuery, isMatch, highlightedDomains]);
 
   return (
     <div ref={containerRef} className="w-full h-full relative">
       <svg ref={svgRef} width={dimensions.width} height={dimensions.height} className="cursor-grab active:cursor-grabbing">
         <g ref={gRef}>
-          {links.map((link, i) => {
-            const targetData = link.target.data as TreeNode;
-            const cat = targetData.category || targetData.name;
-            const color = CATEGORY_COLORS[cat]?.color || '#94a3b8';
-            const targetMatch = isMatch(targetData.name);
-            const hasMatchingChild = targetData.nodeType === 'category' && nodes.some(n => {
-              const nd = n.data as TreeNode;
-              return nd.category === targetData.name && nd.nodeType === 'tool' && isMatch(nd.name);
-            });
-            const opacity = (!searchQuery || targetMatch || hasMatchingChild) ? 0.3 : 0.06;
+          {/* Links */}
+          {linkData.map((link, i) => {
+            const color = colorMap[link.groupKey]?.color || '#94a3b8';
+            const opacity = getLinkOpacity(link.groupKey);
             return (
-              <path
+              <line
                 key={i}
-                d={linkPathGen(link as any) || ''}
-                fill="none"
+                x1={link.source.x}
+                y1={link.source.y}
+                x2={link.target.x}
+                y2={link.target.y}
                 stroke={color}
-                strokeWidth={(link.source as any).depth === 0 ? 2.5 : 1.2}
+                strokeWidth={link.isRootLink ? 2.5 : 1.2}
                 opacity={opacity}
                 style={{ transition: 'opacity 0.3s' }}
               />
             );
           })}
 
-          {nodes.map((node, i) => {
-            const d = node.data as TreeNode;
-            const n = node as any;
-            const [cx, cy] = project(n.x, n.y);
-            const cat = d.category || d.name;
-            const catColor = CATEGORY_COLORS[cat];
-            const isRoot = d.nodeType === 'root';
-            const isCategory = d.nodeType === 'category';
-            const isTool = d.nodeType === 'tool';
-            const r = isRoot ? 42 : isCategory ? 20 : 12;
-            const fill = isRoot ? '#1e293b' : isCategory ? (catColor?.color || '#64748b') : (catColor?.light || '#e2e8f0');
-            const match = isMatch(d.name);
-            const hasCatMatch = isCategory && nodes.some(nd => {
-              const ndd = nd.data as TreeNode;
-              return ndd.category === d.name && ndd.nodeType === 'tool' && isMatch(ndd.name);
-            });
-            const opacity = (!searchQuery || match || isRoot || hasCatMatch) ? 1 : 0.12;
-            const angle = (n.x * 180 / Math.PI) - 90;
-            const flip = n.x >= Math.PI;
-            const isHovered = hoveredNode === d.name;
-            const hasLink = isTool && d.link;
+          {/* Nodes */}
+          {nodePositions.map((node, i) => {
+            const isRoot = node.nodeType === 'root';
+            const isGroup = node.nodeType === 'group';
+            const isTool = node.nodeType === 'tool';
+            const r = isRoot ? 42 : isGroup ? 20 : 12;
+            const catColor = colorMap[node.groupKey || ''];
+            const fill = isRoot ? '#1e293b' : isGroup ? (catColor?.color || '#64748b') : (catColor?.light || '#e2e8f0');
+            const opacity = getOpacity(node.name, node.nodeType, node.groupKey);
+            const isHovered = hoveredNode === node.name;
+            const isSelected = selectedTool?.name === node.name;
+            const hasLink = isTool && node.tool?.link;
+            const angleDeg = (node.angle * 180 / Math.PI);
+            const flip = node.angle > Math.PI / 2 && node.angle < (3 * Math.PI / 2);
 
             return (
               <g
                 key={i}
-                transform={`translate(${cx},${cy})`}
+                transform={`translate(${node.x},${node.y})`}
                 opacity={opacity}
                 style={{ transition: 'opacity 0.3s' }}
-                className={hasLink ? 'cursor-pointer' : isCategory ? 'cursor-pointer' : 'cursor-default'}
-                onClick={() => handleNodeClick(d)}
+                className={isTool || isGroup ? 'cursor-pointer' : 'cursor-default'}
+                onClick={() => {
+                  if (isGroup) toggleCollapse(node.name);
+                  else if (isTool && node.tool) setSelectedTool(node.tool);
+                }}
                 onMouseEnter={(e) => {
-                  setHoveredNode(d.name);
-                  if (d.description || isCategory) {
+                  setHoveredNode(node.name);
+                  if (node.tool?.description || isGroup) {
                     const svgRect = svgRef.current!.getBoundingClientRect();
                     setTooltip({
                       x: e.clientX - svgRect.left,
                       y: e.clientY - svgRect.top - 10,
-                      title: d.name,
-                      text: d.description || `Click to ${collapsed.has(d.name) ? 'expand' : 'collapse'}`,
-                      link: d.link,
+                      title: node.name,
+                      text: node.tool?.description || `Click to ${collapsed.has(node.name) ? 'expand' : 'collapse'}`,
+                      link: node.tool?.link,
                     });
                   }
                 }}
@@ -208,39 +324,59 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
               >
                 {isRoot && <circle r={r + 3} fill="rgba(0,0,0,0.1)" cx={2} cy={3} />}
                 <circle
-                  r={r}
+                  r={isSelected ? r + 2 : r}
                   fill={fill}
-                  stroke={isHovered ? '#0f172a' : isRoot ? 'rgba(255,255,255,0.1)' : isCategory ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.08)'}
-                  strokeWidth={isHovered ? 2.5 : 1.5}
-                  style={{ transition: 'stroke-width 0.2s, stroke 0.2s' }}
+                  stroke={isSelected ? '#0f172a' : isHovered ? '#0f172a' : isRoot ? 'rgba(255,255,255,0.1)' : isGroup ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.08)'}
+                  strokeWidth={isSelected ? 3 : isHovered ? 2.5 : 1.5}
+                  style={{ transition: 'stroke-width 0.2s, stroke 0.2s, r 0.2s' }}
                 />
                 {isRoot && (
-                  <text textAnchor="middle" dy="0.35em" fill="#fff" fontSize={13} fontWeight={700} className="pointer-events-none select-none" fontFamily="system-ui, sans-serif">
-                    AI Tools
+                  <text textAnchor="middle" dy="0.35em" fill="#fff" fontSize={viewMode === 'domains' ? 8 : 13} fontWeight={700} className="pointer-events-none select-none" fontFamily="system-ui, sans-serif">
+                    {viewMode === 'domains' ? (
+                      <>
+                        <tspan x="0" dy="-0.3em">Student Life</tspan>
+                        <tspan x="0" dy="1.2em">Support</tspan>
+                      </>
+                    ) : 'AI Tools'}
                   </text>
                 )}
-                {!isRoot && (
+                {isGroup && (
+                  <>
+                    <text textAnchor="middle" dy="0.35em" fill="#fff" fontSize={12} fontWeight={700} className="pointer-events-none select-none">
+                      {collapsed.has(node.name) ? '+' : '−'}
+                    </text>
+                    <text
+                      transform={`rotate(${flip ? angleDeg + 180 : angleDeg})`}
+                      dx={flip ? -(r + 6) : r + 6}
+                      dy="0.35em"
+                      textAnchor={flip ? 'end' : 'start'}
+                      fill={catColor?.color || '#334155'}
+                      fontSize={10}
+                      fontWeight={700}
+                      className="pointer-events-none select-none"
+                      fontFamily="system-ui, sans-serif"
+                    >
+                      {node.name}
+                    </text>
+                  </>
+                )}
+                {isTool && (
                   <text
-                    transform={`rotate(${flip ? angle + 180 : angle})`}
+                    transform={`rotate(${flip ? angleDeg + 180 : angleDeg})`}
                     dx={flip ? -(r + 6) : r + 6}
                     dy="0.35em"
                     textAnchor={flip ? 'end' : 'start'}
-                    fill={isCategory ? (catColor?.color || '#334155') : '#334155'}
-                    fontSize={isCategory ? 11 : 9.5}
-                    fontWeight={isCategory ? 700 : 400}
+                    fill="#334155"
+                    fontSize={9}
+                    fontWeight={400}
                     className="pointer-events-none select-none"
                     fontFamily="system-ui, sans-serif"
-                    textDecoration={isTool && isHovered && d.link ? 'underline' : 'none'}
+                    textDecoration={isHovered && hasLink ? 'underline' : 'none'}
                   >
-                    {d.name}
+                    {node.name}
                   </text>
                 )}
-                {isCategory && (
-                  <text textAnchor="middle" dy="0.35em" fill="#fff" fontSize={12} fontWeight={700} className="pointer-events-none select-none">
-                    {collapsed.has(d.name) ? '+' : '−'}
-                  </text>
-                )}
-                {searchQuery && match && isTool && (
+                {searchQuery && isMatch(node.name) && isTool && (
                   <circle r={r + 4} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={2} opacity={0.6} />
                 )}
               </g>
@@ -256,7 +392,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
         >
           <div className="font-semibold text-xs text-foreground">{tooltip.title}</div>
           {tooltip.text && <div className="text-[11px] text-muted-foreground mt-0.5">{tooltip.text}</div>}
-          {tooltip.link && <div className="text-[10px] text-primary mt-1">Click to visit →</div>}
+          {tooltip.link && <div className="text-[10px] text-primary mt-1">Click to view details →</div>}
         </div>
       )}
     </div>

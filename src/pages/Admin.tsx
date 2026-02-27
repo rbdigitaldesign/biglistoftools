@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ArrowLeft, Check, X, MessageSquare } from 'lucide-react';
+import { LIFE_DOMAINS } from '@/data/seedData';
 
 type StatusFilter = 'all' | 'pending' | 'accepted' | 'rejected' | 'needs_changes';
 
@@ -20,9 +22,35 @@ const Admin = () => {
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [notesMap, setNotesMap] = useState<Record<string, string>>({});
   const [showNotesFor, setShowNotesFor] = useState<string | null>(null);
+  const [domainOverrides, setDomainOverrides] = useState<Record<string, string[]>>({});
+  const [showDomainPicker, setShowDomainPicker] = useState<string | null>(null);
 
   const filtered = filter === 'all' ? suggestions : suggestions.filter(s => s.status === filter);
   const filters: StatusFilter[] = ['all', 'pending', 'accepted', 'rejected', 'needs_changes'];
+
+  const handleAccept = (id: string) => {
+    const suggestion = suggestions.find(s => s.id === id);
+    const overrides = domainOverrides[id];
+    const hasDomains = (overrides && overrides.length > 0) || (suggestion?.life_domains && suggestion.life_domains.length > 0);
+    
+    if (!hasDomains) {
+      // Force domain picker
+      setShowDomainPicker(id);
+      return;
+    }
+    acceptSuggestion(id, overrides);
+    setShowDomainPicker(null);
+  };
+
+  const toggleDomain = (id: string, domain: string) => {
+    setDomainOverrides(prev => {
+      const current = prev[id] || [];
+      return {
+        ...prev,
+        [id]: current.includes(domain) ? current.filter(d => d !== domain) : [...current, domain],
+      };
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -69,7 +97,7 @@ const Admin = () => {
                   <TableHead className="text-xs">Tool</TableHead>
                   <TableHead className="text-xs">Category</TableHead>
                   <TableHead className="text-xs">Description</TableHead>
-                  <TableHead className="text-xs">Link</TableHead>
+                  <TableHead className="text-xs">Domains</TableHead>
                   <TableHead className="text-xs">Tags</TableHead>
                   <TableHead className="text-xs">Email</TableHead>
                   <TableHead className="text-xs">Submitted</TableHead>
@@ -83,8 +111,8 @@ const Admin = () => {
                     <TableCell className="font-medium text-sm">{s.name}</TableCell>
                     <TableCell className="text-xs">{s.category}</TableCell>
                     <TableCell className="text-xs max-w-[200px] truncate">{s.description}</TableCell>
-                    <TableCell className="text-xs">
-                      {s.link && <a href={s.link} target="_blank" rel="noopener noreferrer" className="text-accent underline">Link</a>}
+                    <TableCell className="text-xs max-w-[150px]">
+                      {s.life_domains?.join(', ') || '—'}
                     </TableCell>
                     <TableCell className="text-xs">{s.tags?.join(', ') || '—'}</TableCell>
                     <TableCell className="text-xs">{s.submitter_email || '—'}</TableCell>
@@ -101,7 +129,7 @@ const Admin = () => {
                             size="sm" variant="ghost"
                             className="h-7 w-7 p-0"
                             style={{ color: '#10b981' }}
-                            onClick={() => acceptSuggestion(s.id)}
+                            onClick={() => handleAccept(s.id)}
                             title="Accept"
                           >
                             <Check className="h-3.5 w-3.5" />
@@ -124,6 +152,46 @@ const Admin = () => {
                           >
                             <MessageSquare className="h-3.5 w-3.5" />
                           </Button>
+
+                          {/* Domain picker popup */}
+                          {showDomainPicker === s.id && (
+                            <div className="absolute top-8 right-0 bg-card border border-border rounded-lg shadow-lg p-3 z-50 w-72">
+                              <p className="text-xs font-medium text-foreground mb-2">Assign at least one life domain before accepting:</p>
+                              <div className="space-y-1 max-h-48 overflow-y-auto">
+                                {LIFE_DOMAINS.map(d => (
+                                  <label key={d} className="flex items-center gap-1.5 text-[11px] cursor-pointer">
+                                    <Checkbox
+                                      checked={(domainOverrides[s.id] || []).includes(d)}
+                                      onCheckedChange={() => toggleDomain(s.id, d)}
+                                    />
+                                    {d}
+                                  </label>
+                                ))}
+                              </div>
+                              <div className="flex gap-2 mt-2">
+                                <Button
+                                  size="sm"
+                                  className="flex-1 text-xs h-7"
+                                  disabled={!(domainOverrides[s.id]?.length)}
+                                  onClick={() => {
+                                    acceptSuggestion(s.id, domainOverrides[s.id]);
+                                    setShowDomainPicker(null);
+                                  }}
+                                >
+                                  Accept
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs h-7"
+                                  onClick={() => setShowDomainPicker(null)}
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+
                           {showNotesFor === s.id && (
                             <div className="absolute top-8 right-0 bg-card border border-border rounded-lg shadow-lg p-3 z-50 w-64">
                               <Textarea
