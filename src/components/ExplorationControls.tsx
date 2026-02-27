@@ -89,24 +89,27 @@ const ExplorationControls = () => {
       )}
 
       {/* Impact tag filters */}
-      <div className="bg-card/95 backdrop-blur-sm border border-border rounded-lg shadow-lg p-3">
+      <div className={`backdrop-blur-sm border rounded-lg shadow-lg p-3 transition-all ${activeImpactTags.length > 0 ? 'bg-card border-primary/30 ring-2 ring-primary/20' : 'bg-card/95 border-border'}`}>
         <div className="flex items-center gap-1 mb-2">
-          <Tag className="h-3 w-3 text-muted-foreground" />
-          <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Student Life Support</span>
+          <Tag className={`h-3 w-3 ${activeImpactTags.length > 0 ? 'text-primary' : 'text-muted-foreground'}`} />
+          <span className={`text-[10px] font-medium uppercase tracking-wider ${activeImpactTags.length > 0 ? 'text-primary' : 'text-muted-foreground'}`}>Student Life Support</span>
+          {activeImpactTags.length > 0 && (
+            <span className="ml-auto text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">Active</span>
+          )}
         </div>
         <div className="flex flex-wrap gap-1">
           {IMPACT_TAGS.map(tag => (
             <button
               key={tag}
               onClick={() => toggleImpactTag(tag)}
-              className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors ${activeImpactTags.includes(tag) ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
+              className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition-all ${activeImpactTags.includes(tag) ? 'bg-primary text-primary-foreground shadow-md ring-2 ring-primary/30 scale-105' : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-muted'}`}
             >
               {tag}
             </button>
           ))}
           {activeImpactTags.length > 0 && (
-            <button onClick={() => setActiveImpactTags([])} className="text-[10px] text-muted-foreground hover:text-foreground ml-1">
-              Clear
+            <button onClick={() => setActiveImpactTags([])} className="text-[10px] text-destructive hover:text-destructive/80 font-medium ml-1">
+              ✕ Clear
             </button>
           )}
         </div>
