@@ -68,6 +68,13 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     }
   }, [viewMode]); // Re-collapse when view mode changes
 
+  // Auto-expand all when impact filters are active
+  useEffect(() => {
+    if (activeImpactTags.length > 0) {
+      setCollapsed(new Set());
+    }
+  }, [activeImpactTags]);
+
   const expandAll = useCallback(() => setCollapsed(new Set()), []);
   const collapseAll = useCallback(() => setCollapsed(new Set(Object.keys(groups))), [groups]);
   const allCollapsed = collapsed.size >= Object.keys(groups).length;
