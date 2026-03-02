@@ -137,15 +137,34 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
 
     // Place tool nodes in arc segments around their primary group
     const arcPerGroup = (2 * Math.PI) / totalGroups;
-    const arcPadding = arcPerGroup * 0.1; // small gap between segments
+    const arcPadding = arcPerGroup * 0.1;
 
-    // Build per-group tool lists (primary group only for positioning)
+    // Build per-group tool lists — assign each tool to ONE group for positioning
+    // For multi-group tools, pick the group where it best fits (fewest tools for balance)
     const groupToolLists: Record<string, string[]> = {};
     groupEntries.forEach(([name]) => { groupToolLists[name] = []; });
     const toolEntries = Array.from(toolSet.entries());
+
+    // First pass: assign single-group tools
     toolEntries.forEach(([name, { groups: toolGroups }]) => {
-      const primary = toolGroups[0];
-      if (groupToolLists[primary]) groupToolLists[primary].push(name);
+      if (toolGroups.length === 1) {
+        groupToolLists[toolGroups[0]].push(name);
+      }
+    });
+    // Second pass: assign multi-group tools to the group with fewest tools
+    toolEntries.forEach(([name, { groups: toolGroups }]) => {
+      if (toolGroups.length > 1) {
+        const bestGroup = toolGroups.reduce((best, g) =>
+          (groupToolLists[g]?.length ?? Infinity) < (groupToolLists[best]?.length ?? Infinity) ? g : best
+        , toolGroups[0]);
+        groupToolLists[bestGroup].push(name);
+      }
+    });
+
+    // Track which positioning group each tool was assigned to
+    const toolPositionGroup: Record<string, string> = {};
+    Object.entries(groupToolLists).forEach(([groupName, tools]) => {
+      tools.forEach(toolName => { toolPositionGroup[toolName] = groupName; });
     });
 
     const toolPositions: Record<string, { x: number; y: number; angle: number }> = {};
@@ -194,7 +213,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
           x: toolPositions[name].x,
           y: toolPositions[name].y,
           angle: toolPositions[name].angle,
-          groupKey: toolGroups[0],
+          groupKey: toolPositionGroup[name] || toolGroups[0],
           tool,
         });
       }
