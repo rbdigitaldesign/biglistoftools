@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import confetti from 'canvas-confetti';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -77,6 +78,9 @@ const SuggestToolDrawer = ({ open, onOpenChange }: Props) => {
       submitter_email: email.trim() || undefined,
     });
     setSubmitted(true);
+    // Fire confetti
+    confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+    setTimeout(() => confetti({ particleCount: 40, spread: 100, origin: { y: 0.5 } }), 250);
   };
 
   const handleClose = (isOpen: boolean) => {
@@ -101,7 +105,7 @@ const SuggestToolDrawer = ({ open, onOpenChange }: Props) => {
 
   return (
     <Sheet open={open} onOpenChange={handleClose}>
-      <SheetContent className="w-[400px] sm:w-[440px] overflow-y-auto p-0">
+      <SheetContent className="w-full sm:w-[440px] overflow-y-auto p-0">
         {/* Progress bar */}
         <div className="h-1 bg-muted w-full">
           <div
