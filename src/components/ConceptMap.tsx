@@ -371,6 +371,9 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                       dy="0.35em"
                       textAnchor={flip ? 'end' : 'start'}
                       fill={catColor?.color || '#334155'}
+                      stroke="white"
+                      strokeWidth={4}
+                      paintOrder="stroke"
                       fontSize={10}
                       fontWeight={700}
                       className="pointer-events-none select-none"
@@ -387,6 +390,9 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                     dy="0.35em"
                     textAnchor={flip ? 'end' : 'start'}
                     fill={isFilterMatch ? (catColor?.color || '#1e293b') : '#334155'}
+                    stroke="white"
+                    strokeWidth={3}
+                    paintOrder="stroke"
                     fontSize={isFilterMatch ? 11 : 9}
                     fontWeight={isFilterMatch ? 700 : 400}
                     className="pointer-events-none select-none"
