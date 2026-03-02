@@ -135,23 +135,35 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
       });
     });
 
-    // Place tool nodes: spread them around the outer ring
-    // Sort tools by their primary group angle for nice layout
-    const toolEntries = Array.from(toolSet.entries()).sort(([, a], [, b]) => {
-      const aAngle = groupPositions[a.groups[0]]?.angle ?? 0;
-      const bAngle = groupPositions[b.groups[0]]?.angle ?? 0;
-      return aAngle - bAngle;
+    // Place tool nodes in arc segments around their primary group
+    const arcPerGroup = (2 * Math.PI) / totalGroups;
+    const arcPadding = arcPerGroup * 0.1; // small gap between segments
+
+    // Build per-group tool lists (primary group only for positioning)
+    const groupToolLists: Record<string, string[]> = {};
+    groupEntries.forEach(([name]) => { groupToolLists[name] = []; });
+    const toolEntries = Array.from(toolSet.entries());
+    toolEntries.forEach(([name, { groups: toolGroups }]) => {
+      const primary = toolGroups[0];
+      if (groupToolLists[primary]) groupToolLists[primary].push(name);
     });
 
     const toolPositions: Record<string, { x: number; y: number; angle: number }> = {};
-    const totalTools = toolEntries.length;
-    toolEntries.forEach(([name], i) => {
-      const angle = (i / totalTools) * 2 * Math.PI - Math.PI / 2;
-      toolPositions[name] = {
-        x: toolRadius * Math.cos(angle),
-        y: toolRadius * Math.sin(angle),
-        angle,
-      };
+    groupEntries.forEach(([groupName], gi) => {
+      const groupAngle = (gi / totalGroups) * 2 * Math.PI - Math.PI / 2;
+      const toolsInGroup = groupToolLists[groupName];
+      const count = toolsInGroup.length;
+      if (count === 0) return;
+      const usableArc = arcPerGroup - arcPadding * 2;
+      toolsInGroup.forEach((toolName, ti) => {
+        const offset = count === 1 ? 0 : (ti / (count - 1) - 0.5) * usableArc;
+        const angle = groupAngle + offset;
+        toolPositions[toolName] = {
+          x: toolRadius * Math.cos(angle),
+          y: toolRadius * Math.sin(angle),
+          angle,
+        };
+      });
     });
 
     // Build nodes array
