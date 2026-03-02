@@ -101,7 +101,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     const totalGroups = groupEntries.length;
     const radius = Math.min(dimensions.width, dimensions.height) * 0.38;
     const groupRadius = radius * 0.4;
-    const toolRadius = radius * 1.05;
+    const toolRadius = radius * 1.35;
 
     // Place groups evenly around the circle
     const groupPositions: Record<string, { x: number; y: number; angle: number }> = {};
