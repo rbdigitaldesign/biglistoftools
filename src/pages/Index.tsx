@@ -20,7 +20,7 @@ const Index = () => {
         onSearchChange={setSearchQuery}
         onSuggestClick={() => setDrawerOpen(true)}
       />
-      <div className="flex-1 relative overflow-hidden">
+      <div className="flex-1 relative overflow-hidden cosmic-bg">
         <ConceptMap tools={tools} searchQuery={searchQuery} />
         <ExplorationControls />
         <ToolDetailPanel />
