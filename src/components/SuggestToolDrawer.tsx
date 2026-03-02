@@ -40,7 +40,8 @@ const SuggestToolDrawer = ({ open, onOpenChange }: Props) => {
   const finalCategory = isNewCategory ? newCategory : category;
 
   const isValidUrl = (str: string) => {
-    try { new URL(str); return true; } catch { return false; }
+    const withProtocol = str.match(/^https?:\/\//) ? str : `https://${str}`;
+    try { new URL(withProtocol); return true; } catch { return false; }
   };
 
   const validateStep = (s: number) => {
