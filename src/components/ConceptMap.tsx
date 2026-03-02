@@ -96,12 +96,14 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
   // For domains view with multi-parent, we can't use a pure tree. Instead we'll use a radial layout with a force-based approach for shared nodes.
   // Simplification: use the tree layout but deduplicate tool nodes and draw extra links
   
+  const isMobile = dimensions.width < 640;
+
   const { nodePositions, linkData } = useMemo(() => {
     const groupEntries = Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
     const totalGroups = groupEntries.length;
     const radius = Math.min(dimensions.width, dimensions.height) * 0.38;
-    const groupRadius = radius * 0.4;
-    const toolRadius = radius * 1.65;
+    const groupRadius = isMobile ? radius * 0.55 : radius * 0.4;
+    const toolRadius = isMobile ? radius * 1.9 : radius * 1.65;
 
     // Place groups evenly around the circle
     const groupPositions: Record<string, { x: number; y: number; angle: number }> = {};
@@ -207,7 +209,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     });
 
     return { nodePositions: nodes, linkData: links };
-  }, [groups, dimensions, collapsed, rootLabel]);
+  }, [groups, dimensions, collapsed, rootLabel, isMobile]);
 
   useEffect(() => {
     if (!svgRef.current || !gRef.current) return;
@@ -425,10 +427,14 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
         {allCollapsed ? 'Expand All' : 'Collapse All'}
       </button>
 
-      {tooltip && (
+      {tooltip && !isMobile && (
         <div
           className="absolute pointer-events-none bg-card border border-border shadow-lg rounded-lg px-3 py-2 max-w-[250px] z-50"
-          style={{ left: tooltip.x, top: tooltip.y, transform: 'translate(-50%, -100%)' }}
+          style={{
+            left: Math.max(130, Math.min(tooltip.x, dimensions.width - 130)),
+            top: Math.max(60, tooltip.y),
+            transform: 'translate(-50%, -100%)',
+          }}
         >
           <div className="font-semibold text-xs text-foreground">{tooltip.title}</div>
           {tooltip.text && <div className="text-[11px] text-muted-foreground mt-0.5">{tooltip.text}</div>}
