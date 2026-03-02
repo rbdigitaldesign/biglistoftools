@@ -312,7 +312,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
             const isGroup = node.nodeType === 'group';
             const isTool = node.nodeType === 'tool';
             const isFilterMatch = isTool && impactFilteredTools && isImpactMatch(node.name);
-            const r = isRoot ? 42 : isGroup ? 20 : (isFilterMatch ? 15 : 12);
+            const r = isRoot ? 42 : isGroup ? 20 : (isFilterMatch ? 10 : 8);
             const catColor = colorMap[node.groupKey || ''];
             const fill = isRoot ? '#1e293b' : isGroup ? (catColor?.color || '#64748b') : (isFilterMatch ? (catColor?.color || '#3b82f6') : (catColor?.light || '#e2e8f0'));
             const opacity = getOpacity(node.name, node.nodeType, node.groupKey);
@@ -395,14 +395,14 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                 {isTool && (
                   <text
                     transform={`rotate(${flip ? angleDeg + 180 : angleDeg})`}
-                    dx={flip ? -(r + 6) : r + 6}
+                    dx={flip ? -(r + 8) : r + 8}
                     dy="0.35em"
                     textAnchor={flip ? 'end' : 'start'}
                     fill={isFilterMatch ? (catColor?.color || '#1e293b') : '#334155'}
                     stroke="white"
                     strokeWidth={3}
                     paintOrder="stroke"
-                    fontSize={isFilterMatch ? 11 : 9}
+                    fontSize={isFilterMatch ? 10 : 9}
                     fontWeight={isFilterMatch ? 700 : 400}
                     className="pointer-events-none select-none"
                     fontFamily="system-ui, sans-serif"
@@ -416,8 +416,8 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                 )}
                 {isFilterMatch && (
                   <>
-                    <circle r={r + 6} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={2.5} opacity={0.5} />
-                    <circle r={r + 10} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={1} opacity={0.2} />
+                    <circle r={r + 4} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={2} opacity={0.45} />
+                    <circle r={r + 7} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={0.8} opacity={0.2} />
                   </>
                 )}
               </g>
