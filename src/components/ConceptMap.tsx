@@ -264,14 +264,10 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     });
 
     // Build links
-    const links: Array<{ source: { x: number; y: number }; target: { x: number; y: number }; groupKey: string; isRootLink: boolean }> = [];
+    const links: Array<{ source: { x: number; y: number }; target: { x: number; y: number }; groupKey: string; isRootLink: boolean; targetName?: string }> = [];
     
-    // Root to groups — only show lines to groups that have visible tools or are expanded
+    // Root to groups
     groupEntries.forEach(([name]) => {
-      // If scenario/search is active, only draw root lines to groups with visible tools
-      if ((highlightedTools || searchQuery) && !Object.keys(groupToolLists).some(g => g === name && groupToolLists[g].some(t => visibleTools.has(t)))) {
-        // Still draw but very faint — handled by opacity
-      }
       links.push({
         source: { x: 0, y: 0 },
         target: groupPositions[name],
@@ -290,6 +286,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
         target: toolPositions[name],
         groupKey: posGroup,
         isRootLink: false,
+        targetName: name,
       });
     });
 
@@ -354,11 +351,26 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
   }, [searchQuery, isMatch, highlightedTools, highlightedDomains, impactFilteredTools, groups]);
 
   const getLinkOpacity = useCallback((groupKey: string, targetName?: string) => {
-    if (searchQuery && targetName && !isMatch(targetName)) return 0.05;
-    if (highlightedTools && targetName && !highlightedTools.has(targetName)) return 0.05;
-    if (highlightedDomains && !highlightedDomains.has(groupKey)) return 0.05;
-    if (impactFilteredTools && targetName && !impactFilteredTools.has(targetName)) return 0.05;
-    if (impactFilteredTools && targetName && impactFilteredTools.has(targetName)) return 0.85;
+    // Tool-to-group links
+    if (targetName) {
+      if (searchQuery && !isMatch(targetName)) return 0.05;
+      if (highlightedTools && !highlightedTools.has(targetName)) return 0.05;
+      if (impactFilteredTools && !impactFilteredTools.has(targetName)) return 0.05;
+      if (impactFilteredTools && impactFilteredTools.has(targetName)) return 0.85;
+      if (highlightedTools && highlightedTools.has(targetName)) return 0.8;
+      return 0.55;
+    }
+    // Root-to-group links
+    if (highlightedDomains && !highlightedDomains.has(groupKey)) {
+      // Check if any visible tool belongs to this group
+      const groupTools = groups[groupKey] || [];
+      const hasHighlighted = highlightedTools && groupTools.some(t => highlightedTools.has(t.name));
+      return hasHighlighted ? 0.7 : 0.08;
+    }
+    if (impactFilteredTools) {
+      const groupTools = groups[groupKey] || [];
+      return groupTools.some(t => impactFilteredTools.has(t.name)) ? 0.7 : 0.08;
+    }
     return 0.55;
   }, [searchQuery, isMatch, highlightedDomains, highlightedTools, impactFilteredTools]);
 
@@ -369,7 +381,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
           {/* Links */}
           {linkData.map((link, i) => {
             const color = colorMap[link.groupKey]?.color || '#94a3b8';
-            const opacity = getLinkOpacity(link.groupKey);
+            const opacity = getLinkOpacity(link.groupKey, link.targetName);
             return (
               <line
                 key={i}
