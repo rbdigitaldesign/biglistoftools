@@ -1,8 +1,8 @@
-import { Search, Plus, Shield } from 'lucide-react';
+import { Plus, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
+import SearchBar from '@/components/SearchBar';
 
 interface HeaderProps {
   searchQuery: string;
@@ -35,16 +35,8 @@ const Header = ({ searchQuery, onSearchChange, onSuggestClick }: HeaderProps) =>
         </button>
       </div>
 
-      <div className="relative flex-1 max-w-sm ml-4">
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search tools..."
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9 h-8 text-sm bg-secondary/50"
-          aria-label="Search tools"
-        />
-      </div>
+      <SearchBar onCommitSearch={onSearchChange} committedQuery={searchQuery} />
+
       <div className="flex items-center gap-2 ml-auto">
         <Button size="sm" onClick={onSuggestClick} className="h-8 text-xs">
           <Plus className="h-3.5 w-3.5 mr-1" />
