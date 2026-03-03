@@ -75,20 +75,27 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     }
   }, [activeImpactTags]);
 
-  // Auto-expand only relevant domains for scenario/day-in-the-life
+  // Auto-expand only relevant groups for scenario/day-in-the-life
   useEffect(() => {
     if (explorationMode === 'scenario' && activeScenario) {
       const allGroupNames = Object.keys(groups);
-      const relevantGroups = new Set(activeScenario.domains);
+      const toolSet = new Set(activeScenario.tools);
+      // Expand groups that contain any of the highlighted tools
+      const relevantGroups = new Set(
+        allGroupNames.filter(g => groups[g]?.some(t => toolSet.has(t.name)))
+      );
       setCollapsed(new Set(allGroupNames.filter(g => !relevantGroups.has(g))));
     } else if (explorationMode === 'day-in-the-life' && activeTimeSegment) {
       const allGroupNames = Object.keys(groups);
-      const relevantGroups = new Set(activeTimeSegment.domains);
+      const toolSet = new Set(activeTimeSegment.tools);
+      const relevantGroups = new Set(
+        allGroupNames.filter(g => groups[g]?.some(t => toolSet.has(t.name)))
+      );
       setCollapsed(new Set(allGroupNames.filter(g => !relevantGroups.has(g))));
     } else if (explorationMode === 'browse' && !activeScenario && !activeTimeSegment && activeImpactTags.length === 0 && !searchQuery) {
       setCollapsed(new Set(Object.keys(groups)));
     }
-  }, [explorationMode, activeScenario, activeTimeSegment]);
+  }, [explorationMode, activeScenario, activeTimeSegment, groups]);
 
   // When search changes: expand only groups containing matches, or collapse all if cleared
   useEffect(() => {
