@@ -201,11 +201,11 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
       });
     });
 
-    // Only add tools for non-collapsed groups
+    // Only add tools whose positioning group is expanded
     const visibleTools = new Set<string>();
-    toolEntries.forEach(([name, { tool, groups: toolGroups }]) => {
-      const anyExpanded = toolGroups.some(g => !collapsed.has(g));
-      if (anyExpanded) {
+    toolEntries.forEach(([name, { tool }]) => {
+      const posGroup = toolPositionGroup[name];
+      if (posGroup && !collapsed.has(posGroup)) {
         visibleTools.add(name);
         nodes.push({
           name,
@@ -213,7 +213,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
           x: toolPositions[name].x,
           y: toolPositions[name].y,
           angle: toolPositions[name].angle,
-          groupKey: toolPositionGroup[name] || toolGroups[0],
+          groupKey: posGroup,
           tool,
         });
       }
@@ -232,17 +232,16 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
       });
     });
 
-    // Groups to tools
-    toolEntries.forEach(([name, { groups: toolGroups }]) => {
+    // Groups to tools — only draw line from the tool's positioning group
+    toolEntries.forEach(([name]) => {
       if (!visibleTools.has(name)) return;
-      toolGroups.forEach(g => {
-        if (collapsed.has(g)) return;
-        links.push({
-          source: groupPositions[g],
-          target: toolPositions[name],
-          groupKey: g,
-          isRootLink: false,
-        });
+      const posGroup = toolPositionGroup[name];
+      if (!posGroup || collapsed.has(posGroup)) return;
+      links.push({
+        source: groupPositions[posGroup],
+        target: toolPositions[name],
+        groupKey: posGroup,
+        isRootLink: false,
       });
     });
 
