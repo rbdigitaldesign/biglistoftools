@@ -354,13 +354,13 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
   }, [searchQuery, isMatch, highlightedTools, highlightedDomains, impactFilteredTools, groups]);
 
   const getLinkOpacity = useCallback((groupKey: string, targetName?: string) => {
-    if (searchQuery && targetName && !isMatch(targetName)) return 0.04;
-    if (highlightedTools && targetName && !highlightedTools.has(targetName)) return 0.04;
-    if (highlightedDomains && !highlightedDomains.has(groupKey)) return 0.04;
-    if (impactFilteredTools && targetName && !impactFilteredTools.has(targetName)) return 0.04;
-    if (impactFilteredTools && targetName && impactFilteredTools.has(targetName)) return 0.7;
-    return 0.3;
-  }, [searchQuery, isMatch, highlightedDomains, impactFilteredTools]);
+    if (searchQuery && targetName && !isMatch(targetName)) return 0.05;
+    if (highlightedTools && targetName && !highlightedTools.has(targetName)) return 0.05;
+    if (highlightedDomains && !highlightedDomains.has(groupKey)) return 0.05;
+    if (impactFilteredTools && targetName && !impactFilteredTools.has(targetName)) return 0.05;
+    if (impactFilteredTools && targetName && impactFilteredTools.has(targetName)) return 0.85;
+    return 0.55;
+  }, [searchQuery, isMatch, highlightedDomains, highlightedTools, impactFilteredTools]);
 
   return (
     <div ref={containerRef} className="w-full h-full relative">
