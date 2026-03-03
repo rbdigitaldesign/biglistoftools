@@ -68,12 +68,18 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     }
   }, [viewMode]); // Re-collapse when view mode changes
 
-  // Auto-expand all when impact filters are active
+  // Auto-expand all when impact filters or search are active
   useEffect(() => {
     if (activeImpactTags.length > 0) {
       setCollapsed(new Set());
     }
   }, [activeImpactTags]);
+
+  useEffect(() => {
+    if (searchQuery) {
+      setCollapsed(new Set());
+    }
+  }, [searchQuery]);
 
   const expandAll = useCallback(() => setCollapsed(new Set()), []);
   const collapseAll = useCallback(() => setCollapsed(new Set(Object.keys(groups))), [groups]);
@@ -442,7 +448,13 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
                   </text>
                 )}
                 {searchQuery && isMatch(node.name) && isTool && (
-                  <circle r={r + 4} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={2} opacity={0.6} />
+                  <>
+                    <circle r={r + 4} fill="none" stroke={catColor?.color || '#3b82f6'} strokeWidth={2.5} opacity={0.7}>
+                      <animate attributeName="r" values={`${r + 3};${r + 7};${r + 3}`} dur="2s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2s" repeatCount="indefinite" />
+                    </circle>
+                    <circle r={r + 2} fill={catColor?.color || '#3b82f6'} opacity={0.15} />
+                  </>
                 )}
                 {isFilterMatch && (
                   <>
