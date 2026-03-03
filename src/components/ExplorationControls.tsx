@@ -29,7 +29,7 @@ const ExplorationControls = () => {
   const hasActiveFilter = activeImpactTags.length > 0;
 
   return (
-    <div className="absolute top-3 left-3 z-40 flex flex-col gap-2 w-[260px]">
+    <div className="flex flex-col gap-2">
       {/* Mode selector — compact pill tabs */}
       <div className="bg-card/90 backdrop-blur-md border border-border rounded-lg shadow-md p-1 flex gap-0.5">
         {[
