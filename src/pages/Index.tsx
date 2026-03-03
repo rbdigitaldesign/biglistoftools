@@ -22,9 +22,14 @@ const Index = () => {
       />
       <div className="flex-1 relative overflow-hidden cosmic-bg">
         <ConceptMap tools={tools} searchQuery={searchQuery} />
-        <ExplorationControls />
-        <ToolDetailPanel />
-        <ScenarioPanel />
+
+        {/* All controls stacked on the left */}
+        <div className="absolute top-3 left-3 z-40 flex flex-col gap-2 w-[260px] max-h-[calc(100vh-80px)] overflow-y-auto pointer-events-none [&>*]:pointer-events-auto">
+          <ExplorationControls />
+          <ToolDetailPanel />
+          <ScenarioPanel />
+        </div>
+
         <Legend />
       </div>
       <SuggestToolDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
