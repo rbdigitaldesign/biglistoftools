@@ -68,12 +68,27 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     }
   }, [viewMode]); // Re-collapse when view mode changes
 
-  // Auto-expand all when impact filters or search are active
+  // Auto-expand all when impact filters are active
   useEffect(() => {
     if (activeImpactTags.length > 0) {
       setCollapsed(new Set());
     }
   }, [activeImpactTags]);
+
+  // Auto-expand only relevant domains for scenario/day-in-the-life
+  useEffect(() => {
+    if (explorationMode === 'scenario' && activeScenario) {
+      const allGroupNames = Object.keys(groups);
+      const relevantGroups = new Set(activeScenario.domains);
+      setCollapsed(new Set(allGroupNames.filter(g => !relevantGroups.has(g))));
+    } else if (explorationMode === 'day-in-the-life' && activeTimeSegment) {
+      const allGroupNames = Object.keys(groups);
+      const relevantGroups = new Set(activeTimeSegment.domains);
+      setCollapsed(new Set(allGroupNames.filter(g => !relevantGroups.has(g))));
+    } else if (explorationMode === 'browse' && !activeScenario && !activeTimeSegment && activeImpactTags.length === 0 && !searchQuery) {
+      setCollapsed(new Set(Object.keys(groups)));
+    }
+  }, [explorationMode, activeScenario, activeTimeSegment]);
 
   // When search changes: expand only groups containing matches, or collapse all if cleared
   useEffect(() => {
@@ -221,13 +236,14 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     });
 
     // Only add tools whose positioning group is expanded
-    // When search is active, only show tools that match the query
+    // Filter by search query AND by highlighted tools (scenario/day-in-the-life)
     const searchLower = searchQuery?.toLowerCase() || '';
     const visibleTools = new Set<string>();
     toolEntries.forEach(([name, { tool }]) => {
       const posGroup = toolPositionGroup[name];
       if (!posGroup || collapsed.has(posGroup)) return;
       if (searchQuery && !name.toLowerCase().includes(searchLower)) return;
+      if (highlightedTools && !highlightedTools.has(name)) return;
       visibleTools.add(name);
       nodes.push({
         name,
@@ -243,8 +259,12 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     // Build links
     const links: Array<{ source: { x: number; y: number }; target: { x: number; y: number }; groupKey: string; isRootLink: boolean }> = [];
     
-    // Root to groups
+    // Root to groups — only show lines to groups that have visible tools or are expanded
     groupEntries.forEach(([name]) => {
+      // If scenario/search is active, only draw root lines to groups with visible tools
+      if ((highlightedTools || searchQuery) && !Object.keys(groupToolLists).some(g => g === name && groupToolLists[g].some(t => visibleTools.has(t)))) {
+        // Still draw but very faint — handled by opacity
+      }
       links.push({
         source: { x: 0, y: 0 },
         target: groupPositions[name],
@@ -267,7 +287,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     });
 
     return { nodePositions: nodes, linkData: links };
-  }, [groups, dimensions, collapsed, rootLabel, isMobile, searchQuery]);
+  }, [groups, dimensions, collapsed, rootLabel, isMobile, searchQuery, highlightedTools]);
 
   useEffect(() => {
     if (!svgRef.current || !gRef.current) return;
@@ -328,6 +348,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
 
   const getLinkOpacity = useCallback((groupKey: string, targetName?: string) => {
     if (searchQuery && targetName && !isMatch(targetName)) return 0.04;
+    if (highlightedTools && targetName && !highlightedTools.has(targetName)) return 0.04;
     if (highlightedDomains && !highlightedDomains.has(groupKey)) return 0.04;
     if (impactFilteredTools && targetName && !impactFilteredTools.has(targetName)) return 0.04;
     if (impactFilteredTools && targetName && impactFilteredTools.has(targetName)) return 0.7;
