@@ -9,7 +9,7 @@ interface SearchBarProps {
 }
 
 const SearchBar = ({ onCommitSearch, committedQuery }: SearchBarProps) => {
-  const { tools } = useApp();
+  const { tools, setSelectedTool } = useApp();
   const [inputValue, setInputValue] = useState(committedQuery);
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -40,10 +40,11 @@ const SearchBar = ({ onCommitSearch, committedQuery }: SearchBarProps) => {
   const clearSearch = useCallback(() => {
     setInputValue('');
     onCommitSearch('');
+    setSelectedTool(null);
     setIsOpen(false);
     setHighlightedIndex(-1);
     inputRef.current?.focus();
-  }, [onCommitSearch]);
+  }, [onCommitSearch, setSelectedTool]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
