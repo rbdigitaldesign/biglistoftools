@@ -75,11 +75,24 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     }
   }, [activeImpactTags]);
 
+  // When search changes: expand only groups containing matches, or collapse all if cleared
   useEffect(() => {
     if (searchQuery) {
-      setCollapsed(new Set());
+      const allGroupNames = Object.keys(groups);
+      const matchingGroups = new Set<string>();
+      allGroupNames.forEach(groupName => {
+        const groupTools = groups[groupName] || [];
+        if (groupTools.some(t => t.name.toLowerCase().includes(searchQuery.toLowerCase()))) {
+          matchingGroups.add(groupName);
+        }
+      });
+      // Collapse everything except matching groups
+      setCollapsed(new Set(allGroupNames.filter(g => !matchingGroups.has(g))));
+    } else {
+      // Search cleared — collapse all
+      setCollapsed(new Set(Object.keys(groups)));
     }
-  }, [searchQuery]);
+  }, [searchQuery, groups]);
 
   const expandAll = useCallback(() => setCollapsed(new Set()), []);
   const collapseAll = useCallback(() => setCollapsed(new Set(Object.keys(groups))), [groups]);
