@@ -221,21 +221,23 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     });
 
     // Only add tools whose positioning group is expanded
+    // When search is active, only show tools that match the query
+    const searchLower = searchQuery?.toLowerCase() || '';
     const visibleTools = new Set<string>();
     toolEntries.forEach(([name, { tool }]) => {
       const posGroup = toolPositionGroup[name];
-      if (posGroup && !collapsed.has(posGroup)) {
-        visibleTools.add(name);
-        nodes.push({
-          name,
-          nodeType: 'tool',
-          x: toolPositions[name].x,
-          y: toolPositions[name].y,
-          angle: toolPositions[name].angle,
-          groupKey: posGroup,
-          tool,
-        });
-      }
+      if (!posGroup || collapsed.has(posGroup)) return;
+      if (searchQuery && !name.toLowerCase().includes(searchLower)) return;
+      visibleTools.add(name);
+      nodes.push({
+        name,
+        nodeType: 'tool',
+        x: toolPositions[name].x,
+        y: toolPositions[name].y,
+        angle: toolPositions[name].angle,
+        groupKey: posGroup,
+        tool,
+      });
     });
 
     // Build links
@@ -265,7 +267,7 @@ const ConceptMap = ({ tools, searchQuery }: Props) => {
     });
 
     return { nodePositions: nodes, linkData: links };
-  }, [groups, dimensions, collapsed, rootLabel, isMobile]);
+  }, [groups, dimensions, collapsed, rootLabel, isMobile, searchQuery]);
 
   useEffect(() => {
     if (!svgRef.current || !gRef.current) return;
